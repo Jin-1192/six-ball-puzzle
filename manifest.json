@@ -1,0 +1,16 @@
+{
+  "name": "6ball",
+  "short_name": "シックスボールパズル",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    {
+      "src": "シックスボールパズルサムネ.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
