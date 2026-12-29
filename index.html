@@ -4904,6 +4904,73 @@
   }
 </style>
 <!-- ▲ ここまで ▲ -->
+<!-- ▼ 長押し選択・誤動作防止 ＆ スクロール安定化パッチ：</body> 直前に貼り付け ▼ -->
+<style>
+  /* 1) タッチ操作ボタン・盤面での選択／長押しメニュー／スクロール・ズームを完全禁止 */
+  #touch-pad,
+  #touch-pad *,
+  .t-btn,
+  .game-canvas {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    touch-action: none !important;
+  }
+
+  /* 2) 画面全体の引っ張りスクロール（バウンス）を抑止して挙動を安定化 */
+  html, body {
+    overscroll-behavior: none;
+  }
+
+  /* 3) モーダル（ルール・設定・結果画面）内は確実にスクロールできるようにする */
+  .modal-card {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y !important;
+    overscroll-behavior: contain;
+  }
+</style>
+
+<script>
+(() => {
+  'use strict';
+
+  const isGameControl = (el) => {
+    return !!(el && el.closest && el.closest('#touch-pad, .t-btn, .game-canvas'));
+  };
+
+  // 長押しで出る右クリック／コピーメニューを操作ボタン・盤面のみ無効化
+  document.addEventListener('contextmenu', (e) => {
+    if (isGameControl(e.target)) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // iOS Safari等で長押し中に文字選択が始まるのを防ぐ
+  document.addEventListener('selectstart', (e) => {
+    if (isGameControl(e.target)) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // ボタン・盤面上で指を動かしたときの意図しないスクロールを防ぐ
+  document.addEventListener('touchmove', (e) => {
+    if (isGameControl(e.target)) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // 指が離れずに長押しされたままになったときに、現在の選択範囲をクリア
+  document.addEventListener('pointerdown', (e) => {
+    if (isGameControl(e.target) && window.getSelection) {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) sel.removeAllRanges();
+    }
+  }, { passive: true });
+})();
+</script>
+<!-- ▲ ここまで </body> の直前に貼り付けてください ▲ -->
 </body>
 <div id="rotate-message">
   <div style="font-size: 48px; margin-bottom: 16px;">📱 ↻</div>
